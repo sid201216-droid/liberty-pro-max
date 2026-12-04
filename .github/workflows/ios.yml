@@ -1,0 +1,62 @@
+name: Build GTA4 iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      gtaiv_exe_url:
+        description: 'Direct download URL for your GTAIV.exe (v1.0.8.0)'
+        required: true
+        type: string
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          brew install cmake ninja python@3 pillow
+
+      - name: Download GTAIV.exe
+        run: |
+          mkdir -p GTAIV-1.0.8.0/GTAIV
+          curl -L "${{ inputs.gtaiv_exe_url }}" -o GTAIV-1.0.8.0/GTAIV/GTAIV.exe
+          shasum -a 256 GTAIV-1.0.8.0/GTAIV/GTAIV.exe
+
+      - name: Clone x86recomp dependency
+        run: |
+          PIN=$(cut -d' ' -f2 X86RECOMP)
+          git clone --branch liberty https://github.com vendor/x86recomp
+          git -C vendor/x86recomp checkout "$PIN"
+
+      - name: Build Lifter and Lift Game Code
+        env:
+          GTAIV_GAME_DIR: ${{ github.workspace }}/GTAIV-1.0.8.0/GTAIV
+        run: |
+          cmake --preset release
+          cmake --build --preset release
+          tools/lift.sh
+
+      - name: Build iOS App Bundle
+        env:
+          GTAIV_GAME_DIR: ${{ github.workspace }}/GTAIV-1.0.8.0/GTAIV
+        run: |
+          tools/apple_deps.sh
+          cmake --preset iphoneos
+          cmake --build --preset iphoneos
+          python3 tools/make_ios_icon.py "$GTAIV_GAME_DIR" out/icons
+
+      - name: Package Unsigned .ipa
+        run: |
+          mkdir -p Payload
+          find out/build/iphoneos -name "*.app" -exec cp -R {} Payload/ \;
+          zip -r GTA4-iOS-unsigned.ipa Payload
+
+      - name: Upload .ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTA4-iOS
+          path: GTA4-iOS-unsigned.ipa
+          retention-days: 1
