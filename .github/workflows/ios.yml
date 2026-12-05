@@ -1,4 +1,4 @@
-name: Build GTA4 iOS
+Build GTA4 iOS
 
 on:
   workflow_dispatch:
@@ -25,20 +25,21 @@ jobs:
           curl -L "${{ inputs.gtaiv_exe_url }}" -o GTAIV-1.0.8.0/GTAIV/GTAIV.exe
           shasum -a 256 GTAIV-1.0.8.0/GTAIV/GTAIV.exe
 
-      - name: Clone x86recomp dependency
+      - name: Clone and patch x86recomp dependency
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PIN=$(cut -d' ' -f2 X86RECOMP)
           gh repo clone Awis13/x86recomp vendor/x86recomp -- --branch liberty
           git -C vendor/x86recomp checkout "$PIN"
+          sed -i '' 's/reactive_usage = sc.reactiveMaskTextureUsage;/reactive_usage = MTLTextureUsageShaderRead;/' vendor/x86recomp/src/runtime/gfx/rt_denoise.mm
 
       - name: Build Lifter and Lift Game Code
         env:
           GTAIV_GAME_DIR: ${{ github.workspace }}/GTAIV-1.0.8.0/GTAIV
         run: |
           cmake --preset release
-          cmake --build --preset release
+          cmake --build --preset release --target recomp_lift
           tools/lift.sh
 
       - name: Build iOS App Bundle
