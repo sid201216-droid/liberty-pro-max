@@ -17,7 +17,7 @@ jobs:
 
       - name: Install build dependencies
         run: |
-          brew install cmake ninja python@3 pillow sdl3
+          brew install cmake ninja sdl3 ffmpeg llvm@22 glslang spirv-cross python pillow
 
       - name: Download GTAIV.exe
         run: |
