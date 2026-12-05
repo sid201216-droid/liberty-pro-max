@@ -1,4 +1,4 @@
-Build GTA4 iOS
+name: Build GTA4 iOS
 
 on:
   workflow_dispatch:
