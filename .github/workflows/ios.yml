@@ -26,9 +26,11 @@ jobs:
           shasum -a 256 GTAIV-1.0.8.0/GTAIV/GTAIV.exe
 
       - name: Clone x86recomp dependency
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PIN=$(cut -d' ' -f2 X86RECOMP)
-          git clone --branch liberty https://github.com vendor/x86recomp
+          gh repo clone Awis13/x86recomp vendor/x86recomp -- --branch liberty
           git -C vendor/x86recomp checkout "$PIN"
 
       - name: Build Lifter and Lift Game Code
