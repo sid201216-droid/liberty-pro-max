@@ -49,7 +49,6 @@ jobs:
           tools/apple_deps.sh
           cmake --preset iphoneos
           cmake --build --preset iphoneos
-          python3 tools/make_ios_icon.py "$GTAIV_GAME_DIR" out/icons
 
       - name: Package Unsigned .ipa
         run: |
