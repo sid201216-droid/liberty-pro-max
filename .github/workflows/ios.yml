@@ -53,7 +53,7 @@ jobs:
       - name: Package Unsigned .ipa
         run: |
           mkdir -p Payload
-          find out/build/iphoneos -name "*.app" -exec cp -R {} Payload/ \;
+          find out -name "gtaiv.app" -exec cp -R {} Payload/ \;
           zip -r GTA4-iOS-unsigned.ipa Payload
 
       - name: Upload .ipa Artifact
